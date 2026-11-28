@@ -1,0 +1,39 @@
+{
+  "source_sha256": "6cf10d27f6a0eb01bec3496f50b13ac6e43297af6cea8024b79730c9374eee41",
+  "library_sha256": "6c88cb4c65fa9446847698df5e206fdcbd43cb3bb3ca39d0c2727de8d980d87e",
+  "anchors": [
+    {
+      "start": 80,
+      "end": 80,
+      "original": "",
+      "claim": "The representation can be added to existing models",
+      "action": "insert",
+      "links": [
+        {
+          "key": "peters-etal-2018-deep",
+          "support": "direct",
+          "source_id": "10.18653/v1/N18-1202",
+          "source": "abstract.txt",
+          "location": "ACL Anthology N18-1202, Abstract, sentence 3",
+          "quote": "We show that these representations can be easily added to existing models and significantly improve the state of the art across six challenging NLP problems, including question answering, textual entailment and sentiment analysis.",
+          "basis": "The abstract explicitly states that the representations can be added to existing models."
+        }
+      ],
+      "reason": "Attribute this method property at the end of its claim."
+    },
+    {
+      "start": 137,
+      "end": 140,
+      "original": "[8]",
+      "claim": "The example uses contextual representations",
+      "action": "replace",
+      "links": [
+        {
+          "key": "peters-etal-2018-deep",
+          "support": "unassessed"
+        }
+      ],
+      "reason": "Original reference 8 identifies Peters et al.; the paper cannot establish how this example figure was constructed."
+    }
+  ]
+}
