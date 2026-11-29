@@ -7,7 +7,23 @@ description: 整理科研稿件的引用，支持论断级来源核验、重复�
 
 先读 /input/case.json、task.md、output_contract 和所有实际附件；记录任务范围、指定格式、输入文件名与版本。列出每一种要求产物、原文位置及待核问题。平台安装目录 S=/skills/weekly-skill，工作目录 W=/app/work，成品放 /app/output。普通环境用本目录作为 S。Python 3.9+、Pandoc 3.1+；无需 API 密钥。先保留可用阶段成果，最后检查成品和合同。
 
-对于最常见的编号稿，实际执行 python3 "$S/sync.py" "$W/body.md" "$W/library.bib" "$W/old-number-to-key.json" "$W/run" --style gb 。这一步生成完整正文、书目、原号映射和待核清单；打开 run/final/audit.json 针对每处追溯证据，整理已审阅 anchors 数组，再加 --decisions "$W/decisions.json" 对原稿运行至另一新目录。即使稿内没有数字标号，空映射 {} 搭配显式 anchors 也能整理著者年、插引与删除。保留输入快照，最终以实际运行的文件为准。
+### 先从实际整稿出一版成品
+
+在案例时限内先完成一次编排，再针对具体论断核查。原稿为 Markdown、UTF-8 文本或普通 DOCX 时，可直接执行以下命令。将变量替换为案例中的真实文件路径。已有编号书目、后续附录及代码示例可保留在原稿内。
+
+```sh
+python3 "$S/manuscript.py" "$DRAFT" "$LIBRARY" "$W/first" --style gb --preview
+```
+
+阅读 first/manuscript.md、claim-ledger.csv、crosswalk.json 和 audit.json。按任务要求处理缺引、错引、删除、身份冲突和正文—文末不一致。需要逐句核验时，将附件中可读的来源文本按库键登记在 sources.json（格式见 example/sources.json），用 --sources 启用本地片段检索。evidence-candidates.json 中每段保留逐字摘录、偏移与来源哈希。检索结果必须由 Agent 结合实际全文或摘要及语境裁决。
+
+在 decisions.json 填逐处决定。可直接给 claim（稿件中逐字文本）、original（紧接其后的旧标记，插引为空）、action、reason、links；同一处原文多次出现时附 occurrence（从 1 起）。也可指定 body.md 的左右偏移。见 example/whole-review.json。直接证据、部分支持及冲突判断必须提供逐字 quote、source、source_id、location 和具体 basis。逐句裁决后从**原输入**重新生成。
+
+```sh
+python3 "$S/manuscript.py" "$DRAFT" "$LIBRARY" "$W/final" --decisions "$W/decisions.json" --sources "$W/sources.json" --style gb --preview
+```
+
+按 output_contract 把指定成品拷入 /app/output，填原始 case_id、交付文件、事实来源、逐项修改记录和未决问题；检查所有附件能打开。正文、书目、审计、逐句 CSV、变更 diff、必要的 Word 和 PDF 均为实际生成的文件。若稿件仅内嵌于案例 JSON，保留原字段名及段落顺序导出到 UTF-8 工作副本，文献库以 CSL JSON 适配。多个分章书目或不规则布局需先明确范围，并保存切分和原始位置。已有人工确认的编号映射可用 --mapping 覆盖，原判据与覆盖值分别记录。仅有正文片段时，可走下节的低层入口。已有文献表可识别的标头为 References、Bibliography 和参考文献。对其他标题先在副本标注边界。
 
 1. **清点全文和原文献表。** 从正文、题注、脚注、附录按实际阅读顺序逐处建账。标记数据、方法归属和外部发现中的无引论断。原文件只读，单独保存旧文献表、原编号对应库键及其定位。为脚注、表格、同作者同年 a/b 或版本分别记录来源。保留作者原稿顺序和实际事实。若交付 DOCX，保留带样式原件；在副本对应段落、表格单元格与脚注内同步改文。可用 pandoc input.docx -t markdown --track-changes=accept -o body.md 工作；复杂域和批注需检查原件，转换损失列入报告。正式产品按指定格式导出和回读。
 2. **规范输入。** body.md 为含题注与附录的完整 UTF-8 稿件正文；先分离旧文献表，避免重复追加。library.bib、.ris、EndNote XML 或 CSL JSON 数组可直接读取。CNKI/未标记列表据原记录转 CSL JSON，使用稳定 id，作者按原顺序，issued.date-parts、container-title、volume、issue、page、DOI 按原值；另存源行对应表。多库重名键先在工作副本加库前缀。题给规范与文献类型优先。

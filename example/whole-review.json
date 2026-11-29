@@ -1,0 +1,19 @@
+[
+  {
+    "action": "replace",
+    "original": "[5]",
+    "claim": "and MultiNLI",
+    "reason": "Confirm the benchmark identity against the source abstract.",
+    "links": [
+      {
+        "key": "williams-etal-2018-broad",
+        "support": "direct",
+        "source_id": "10.18653/v1/N18-1101",
+        "source": "multinli-excerpt.txt",
+        "location": "ACL Anthology N18-1101, abstract, sentence 1",
+        "quote": "This paper introduces the Multi-Genre Natural Language Inference (MultiNLI) corpus",
+        "basis": "The authors introduce MultiNLI as a natural language inference corpus. This supports naming it as an NLI benchmark in this sentence."
+      }
+    ]
+  }
+]

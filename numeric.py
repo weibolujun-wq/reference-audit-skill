@@ -21,11 +21,19 @@ def apply(plan,crosswalk):
     for a in plan["anchors"]:
         if a.get("action")!="review":
             continue
-        seq=numbers(a["original"])
+        try:
+            seq=numbers(a["original"])
+        except ValueError:
+            a.update(reason="Invalid legacy range; check original reference list", review_label=True)
+            continue
         if seq and all(str(n) in crosswalk for n in seq):
             keys=[crosswalk[str(n)] for n in seq]
             a.update(action="replace",links=[dict(key=k,support="unassessed") for k in keys],
                      reason="Original numbered bibliography: "+", ".join(map(str,seq)))
+        elif seq:
+            missing=[str(n) for n in seq if str(n) not in crosswalk]
+            a.update(reason="Missing or ambiguous legacy number: "+", ".join(missing),review_label=True,
+                     missing_numbers=missing,resolved_candidates={str(n):crosswalk[str(n)] for n in seq if str(n) in crosswalk})
     return plan
 
 if __name__=="__main__":

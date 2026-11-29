@@ -1,0 +1,163 @@
+[
+  {
+    "DOI": "10.18653/v1/D15-1075",
+    "URL": "https://aclanthology.org/D15-1075/",
+    "author": [
+      {
+        "family": "Bowman",
+        "given": "Samuel R."
+      },
+      {
+        "family": "Angeli",
+        "given": "Gabor"
+      },
+      {
+        "family": "Potts",
+        "given": "Christopher"
+      },
+      {
+        "family": "Manning",
+        "given": "Christopher D."
+      }
+    ],
+    "container-title": "Proceedings of the 2015 conference on empirical methods in natural language processing",
+    "editor": [
+      {
+        "family": "Màrquez",
+        "given": "Lluís"
+      },
+      {
+        "family": "Callison-Burch",
+        "given": "Chris"
+      },
+      {
+        "family": "Su",
+        "given": "Jian"
+      }
+    ],
+    "id": "bowman-etal-2015-large",
+    "issued": {
+      "date-parts": [
+        [
+          2015,
+          9
+        ]
+      ]
+    },
+    "page": "632-642",
+    "publisher": "Association for Computational Linguistics",
+    "publisher-place": "Lisbon, Portugal",
+    "title": "A large annotated corpus for learning natural language inference",
+    "type": "paper-conference"
+  },
+  {
+    "DOI": "10.18653/v1/N18-1101",
+    "URL": "https://aclanthology.org/N18-1101/",
+    "author": [
+      {
+        "family": "Williams",
+        "given": "Adina"
+      },
+      {
+        "family": "Nangia",
+        "given": "Nikita"
+      },
+      {
+        "family": "Bowman",
+        "given": "Samuel R."
+      }
+    ],
+    "container-title": "Proceedings of the 2018 conference of the North American chapter of the Association for Computational Linguistics: Human language technologies, volume 1 (long papers)",
+    "editor": [
+      {
+        "family": "Walker",
+        "given": "Marilyn"
+      },
+      {
+        "family": "Ji",
+        "given": "Heng"
+      },
+      {
+        "family": "Stent",
+        "given": "Amanda"
+      }
+    ],
+    "id": "williams-etal-2018-broad",
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          6
+        ]
+      ]
+    },
+    "page": "1112-1122",
+    "publisher": "Association for Computational Linguistics",
+    "publisher-place": "New Orleans, Louisiana",
+    "title": "A broad-coverage challenge corpus for sentence understanding through inference",
+    "type": "paper-conference"
+  },
+  {
+    "DOI": "10.18653/v1/N18-1202",
+    "URL": "https://aclanthology.org/N18-1202/",
+    "author": [
+      {
+        "family": "Peters",
+        "given": "Matthew E."
+      },
+      {
+        "family": "Neumann",
+        "given": "Mark"
+      },
+      {
+        "family": "Iyyer",
+        "given": "Mohit"
+      },
+      {
+        "family": "Gardner",
+        "given": "Matt"
+      },
+      {
+        "family": "Clark",
+        "given": "Christopher"
+      },
+      {
+        "family": "Lee",
+        "given": "Kenton"
+      },
+      {
+        "family": "Zettlemoyer",
+        "given": "Luke"
+      }
+    ],
+    "container-title": "Proceedings of the 2018 conference of the North American chapter of the Association for Computational Linguistics: Human language technologies, volume 1 (long papers)",
+    "editor": [
+      {
+        "family": "Walker",
+        "given": "Marilyn"
+      },
+      {
+        "family": "Ji",
+        "given": "Heng"
+      },
+      {
+        "family": "Stent",
+        "given": "Amanda"
+      }
+    ],
+    "id": "peters-etal-2018-deep",
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          6
+        ]
+      ]
+    },
+    "page": "2227-2237",
+    "publisher": "Association for Computational Linguistics",
+    "publisher-place": "New Orleans, Louisiana",
+    "title": "Deep contextualized word representations",
+    "type": "paper-conference"
+  }
+]

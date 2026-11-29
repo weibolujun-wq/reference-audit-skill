@@ -1,5 +1,6 @@
 """Offline anchored citation editor. All offsets are Unicode code points."""
 import argparse
+from markers import protected, overlaps
 import difflib
 import hashlib
 import json
@@ -69,12 +70,12 @@ def canonicalize(records):
             continue
         # Explicit contradictory author identities, versions or bibliographic
         # coordinates keep the whole group separate pending inspection.
-        def first_family(record):
+        def author_identity(record):
             names=record.get("author") or []
-            return norm(str(names[0].get("family") or names[0].get("literal") or "")) if names else ""
+            return "|".join(norm(str(n.get("family") or n.get("literal") or "")) for n in names)
         conflict_fields=[]
         for field in ("author","type","version","volume","page"):
-            values={first_family(by_id[k]) if field=="author" else norm(str(by_id[k].get(field,""))) for k in keys}
+            values={author_identity(by_id[k]) if field=="author" else norm(str(by_id[k].get(field,""))) for k in keys}
             if len(values-{""})>1:
                 conflict_fields.append(field)
         if conflict_fields:
@@ -181,6 +182,9 @@ def build(source, db, planpath, style):
             if a.get("claim") and a["claim"] not in manuscript[pstart:pend]:
                 raise ValueError("Claim not found in citation paragraph")
             if support in ("direct","partial","contradicts"):
+                claim = a["claim"].strip()
+                if not (manuscript[pstart:start].rstrip().endswith(claim) or manuscript[end:pend].lstrip().startswith(claim)):
+                    raise ValueError("Assessed claim must be adjacent to this citation")
                 path=planpath.parent/link["source"]
                 record=rows[key]
                 trusted_ids={key,str(record.get("DOI","")),str(record.get("URL",""))}-{""}
@@ -212,10 +216,14 @@ def build(source, db, planpath, style):
             raise ValueError("Unknown action")
         if not a.get("reason"):
             raise ValueError("Missing edit rationale")
+        if action=="insert" and not manuscript[:start].rstrip().endswith(a.get("claim","").rstrip()):
+            raise ValueError("Insert immediately after the exact supported claim, before sentence punctuation")
         if action=="insert" and (start!=end or not keys or any(e.get("support")!="direct" for e in evidence)):
             raise ValueError("Insertion requires zero-width anchor and direct evidence for each key")
         if action=="replace" and (not keys or start==end):
             raise ValueError("Replacement requires original citation and mapped keys")
+        if action=="review" and a.get("review_label") and not re.fullmatch(r"\[[0-9\s,，;；–—-]+\]",a["original"]):
+            raise ValueError("Inline unresolved labels require an original numeric marker")
         if action=="review":
             issues.append(dict(start=start,reason=a["reason"]))
         if action=="delete" and (not a["original"] or keys):
@@ -226,7 +234,8 @@ def build(source, db, planpath, style):
             groups.append(keys)
         traces.append(dict(a,canonical_keys=keys,links=evidence,line=manuscript.count("\n",0,start)+1))
         edits.append((start,end,action,index))
-    unresolved=[m for m in TOKEN.finditer(manuscript) if not any(a<=m.start() and m.end()<=b for a,b in seen)]
+    literals=protected(manuscript)
+    unresolved=[m for m in TOKEN.finditer(manuscript) if not overlaps(*m.span(),literals) and not any(a<=m.start() and m.end()<=b for a,b in seen)]
     for m in unresolved:
         issues.append(dict(start=m.start(),original=m.group(),reason="unreviewed marker"))
     with tempfile.TemporaryDirectory() as folder:
@@ -234,6 +243,8 @@ def build(source, db, planpath, style):
     text=manuscript
     for trace,(a,b,action,i) in reversed(list(zip(traces,edits))):
         new=marks[i] if i is not None else "" if action=="delete" else manuscript[a:b]
+        if action == "review" and trace.get("review_label"):
+            new = "〔待核旧号 " + manuscript[a+1:b-1] + "〕"
         if style == "apa" and new.startswith("(") and a and manuscript[a-1].isascii() and manuscript[a-1].isalnum():
             new = " " + new
         trace["rendered"]=new
@@ -256,7 +267,8 @@ def main():
     if args.operation=="inspect":
         records=library(args.library)
         dump(args.out/"library.json",records)
-        anchors=[dict(start=m.start(),end=m.end(),original=m.group(),action="review",links=[],reason="candidate; inspect context") for m in TOKEN.finditer(src)]
+        literals=protected(src)
+        anchors=[dict(start=m.start(),end=m.end(),original=m.group(),action="review",links=[],reason="candidate; inspect context") for m in TOKEN.finditer(src) if not overlaps(*m.span(),literals)]
         dump(args.out/"plan.json",dict(source_sha256=digest(args.source),library_sha256=digest(args.library),anchors=anchors))
         return
     if not args.plan:
