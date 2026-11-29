@@ -1,0 +1,26 @@
+{
+  "template": {
+    "main.tex": "\\documentclass[11pt]{article}\n% For the public-template test use the supplied ACL package here.\n\\title{Reproducible transcription}\n\\author{Example Author}\n\\begin{document}\n\\maketitle\n\\section{Measurements}\n%%TEXT%%\n\\begin{equation}\\label{eq:def}\n%%MATH%%\n\\end{equation}\nTable~\\ref{tab:obs} lists the measurements for Equation~\\ref{eq:def}.\n\\begin{table}[h]\\centering\n%%TABLE%%\n\\caption{Observed values}\\label{tab:obs}\n\\end{table}\n\\end{document}\n"
+  },
+  "materials": {
+    "results.csv": "Group,Value\nA,3.250\nB,4.50\n",
+    "note.txt": "The measurements used 50% of the sample.\n",
+    "equation.txt": "y_{i}=x_{i}^{2}\n"
+  },
+  "checks": [
+    {
+      "text": "The measurements used 50% of the sample."
+    },
+    {
+      "text": "Table 1 lists the measurements for Equation 1."
+    },
+    {
+      "text": "A 3.250",
+      "same_line": true
+    },
+    {
+      "text": "B 4.50",
+      "same_line": true
+    }
+  ]
+}

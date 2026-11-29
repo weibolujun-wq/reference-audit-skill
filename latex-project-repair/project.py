@@ -23,3 +23,24 @@ def prepare(source,dest,main=None):
         entry=candidates[0]
     entry.with_suffix(".pdf").unlink(missing_ok=True)
     return entry
+
+ENGINES=("pdflatex","xelatex","lualatex")
+
+def select_engine(entry, requested):
+    """Honor explicit case settings, then an editor directive, then the preamble."""
+    if requested!="auto":
+        if requested not in ENGINES:raise ValueError("Unsupported engine: "+requested)
+        return requested,"case selection"
+    source=entry.read_text(encoding="utf-8",errors="replace")
+    magic=re.search(r"(?im)^\s*%\s*!\s*TeX\s+(?:TS-)?program\s*=\s*([\w-]+)",source)
+    if magic:
+        name=magic[1].lower()
+        if name not in ENGINES:raise ValueError("Unknown TeX directive: "+name+"; specify --engine")
+        return name,"main-file directive"
+    preamble=re.sub(r"(?m)(?<!\\)%.*$","",source).partition(r"\begin{document}")[0]
+    packages=set()
+    for group in re.findall(r"\\(?:usepackage|RequirePackage)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}",preamble):
+        packages.update(name.strip() for name in group.split(","))
+    if packages & {"luacode","luatexja","luaotfload"}:return "lualatex","Lua-specific preamble"
+    if packages & {"fontspec","unicode-math","xeCJK"}:return "xelatex","Unicode-font preamble"
+    return "pdflatex","default"
