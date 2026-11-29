@@ -39,4 +39,6 @@ build 写 manuscript.md（整稿和同步书目）、bibliography.md、changes.d
 
 ## 最小示例（非正式案例）
 
-在本目录运行 python3 cite.py build example/body.md example/library.bib demo-out --plan example/plan.json 。示例正文和图注均指向新序号 1，文献表仅一条；首处新增引用有 Peters 等论文摘要的直接支撑，图注的具体示例归属需要人工确认，所以 audit.status 为 partial。详情见 example/plan.json。维护时固定原稿、库、样式与验收人，并记录错挂、悬空号、误合并及无依据新增引用的数量。
+在本目录运行 python3 cite.py build example/body.md example/library.json demo-out --plan example/plan.json 。示例正文和图注均指向新序号 1，文献表仅一条；首处新增引用有 Peters 等论文摘要的直接支撑，图注的具体示例归属需要人工确认，所以 audit.status 为 partial。详情见 example/plan.json。维护时固定原稿、库、样式与验收人，并记录错挂、悬空号、误合并及无依据新增引用的数量。
+
+来源片段若在一份文件里出现多次，请在对应 link 填 quote_start（UTF-8 文本解码后的字符偏移，首字符为 0）。检查 audit.json 的 quote_start/quote_end 可复核命中位置，缺少消歧时记作待核。内置 CSL 样式保留完整 XML 内容，以 UTF-8 文本资源随包，运行时生成临时样式文件。

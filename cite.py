@@ -63,8 +63,8 @@ def canonicalize(records):
     for doi, keys in groups.items():
         if len(keys) < 2:
             continue
-        titles = {norm(str(by_id[k].get("title",""))) for k in keys} - {""}
-        if len(titles) != 1:
+        titles = {norm(str(by_id[k].get("title") or "")) for k in keys}
+        if "" in titles or len(titles) != 1:
             issues.append({"keys":keys,"reason":"shared DOI with conflicting or absent titles"})
             continue
         # Explicit contradictory author identities, versions or bibliographic
@@ -111,7 +111,11 @@ def render(groups, rows, style, temp):
     db = temp/"refs.json"
     dump(db,[dict(rows[k],id=ids[k]) for k in keys])
     source = "\n\n".join("["+"; ".join("@"+ids[k] for k in g)+"]" for g in groups)
-    csl = HERE/"styles"/(STYLES[style]+".csl") if style in STYLES else Path(style).resolve()
+    if style in STYLES:
+        csl = temp / "style.csl"
+        csl.write_bytes((HERE / "styles" / (STYLES[style] + ".txt")).read_bytes())
+    else:
+        csl = Path(style).resolve()
     doc = json.loads(pandoc(["-f","markdown","-t","json","--citeproc","--bibliography",str(db),"--csl",str(csl)],source))
     blocks = doc["blocks"]
     if len(blocks)!=len(groups)+1 or blocks[-1]["t"]!="Div":
@@ -183,11 +187,20 @@ def build(source, db, planpath, style):
                 if link.get("source_id") not in trusted_ids:
                     raise ValueError("Evidence source_id must match cited key, DOI or URL")
                 quote=link["quote"]
-                if not quote.strip() or not link.get("location") or quote not in load(path):
+                source_text = load(path)
+                if not quote.strip() or not link.get("location") or quote not in source_text:
                     raise ValueError(f"Evidence quote or locator invalid for {key}")
                 if not link.get("source_id") or not link.get("basis"):
                     raise ValueError("Evidence needs a source identifier and claim-specific explanation")
-                evidence.append(dict(link,source_sha256=digest(path)))
+                offset = link.get("quote_start")
+                if offset is None and source_text.count(quote) == 1:
+                    offset = source_text.index(quote)
+                if offset is None:
+                    issues.append(dict(start=start,key=key,reason="Repeated quotation; provide quote_start"))
+                elif type(offset) is not int or offset < 0 or not source_text.startswith(quote,offset):
+                    raise ValueError(f"Incorrect evidence offset for {key}")
+                evidence.append(dict(link,source_sha256=digest(path),quote_start=offset,
+                                     quote_end=offset+len(quote) if offset is not None else None))
             else:
                 evidence.append(link)
             if support!="direct":
@@ -221,6 +234,8 @@ def build(source, db, planpath, style):
     text=manuscript
     for trace,(a,b,action,i) in reversed(list(zip(traces,edits))):
         new=marks[i] if i is not None else "" if action=="delete" else manuscript[a:b]
+        if style == "apa" and new.startswith("(") and a and manuscript[a-1].isascii() and manuscript[a-1].isalnum():
+            new = " " + new
         trace["rendered"]=new
         text=text[:a]+new+text[b:]
     return text,bib,dict(status="partial" if issues else "success",inputs={str(p.name):digest(p) for p in [source,db,planpath]}, style=style,

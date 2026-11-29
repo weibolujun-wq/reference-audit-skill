@@ -3,7 +3,7 @@
 An offline, agent-operated editor for claim-level citations. Python 3.9+ and Pandoc 3.1+ with citeproc. Start with [the workflow](SKILL.md). Use separate input, working and output directories. No package installation or service credential is needed when these tools are available. The optional Crossref check requires internet access.
 
 ```sh
-python3 cite.py build example/body.md example/library.bib example-output --plan example/plan.json
+python3 cite.py build example/body.md example/library.json example-output --plan example/plan.json
 pandoc example-output/manuscript.md -o example-output/manuscript.docx
 ```
 

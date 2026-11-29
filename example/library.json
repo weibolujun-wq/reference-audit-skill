@@ -1,0 +1,65 @@
+[
+  {
+    "DOI": "10.18653/v1/N18-1202",
+    "URL": "https://aclanthology.org/N18-1202/",
+    "author": [
+      {
+        "family": "Peters",
+        "given": "Matthew E."
+      },
+      {
+        "family": "Neumann",
+        "given": "Mark"
+      },
+      {
+        "family": "Iyyer",
+        "given": "Mohit"
+      },
+      {
+        "family": "Gardner",
+        "given": "Matt"
+      },
+      {
+        "family": "Clark",
+        "given": "Christopher"
+      },
+      {
+        "family": "Lee",
+        "given": "Kenton"
+      },
+      {
+        "family": "Zettlemoyer",
+        "given": "Luke"
+      }
+    ],
+    "container-title": "Proceedings of the 2018 conference of the North American chapter of the Association for Computational Linguistics: Human language technologies, volume 1 (long papers)",
+    "editor": [
+      {
+        "family": "Walker",
+        "given": "Marilyn"
+      },
+      {
+        "family": "Ji",
+        "given": "Heng"
+      },
+      {
+        "family": "Stent",
+        "given": "Amanda"
+      }
+    ],
+    "id": "peters-etal-2018-deep",
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          6
+        ]
+      ]
+    },
+    "page": "2227-2237",
+    "publisher": "Association for Computational Linguistics",
+    "publisher-place": "New Orleans, Louisiana",
+    "title": "Deep contextualized word representations",
+    "type": "paper-conference"
+  }
+]
