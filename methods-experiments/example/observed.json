@@ -1,0 +1,27 @@
+{
+  "data": "scikit-learn bundled Iris",
+  "version": "1.8.0",
+  "python": "3.12.14",
+  "rows": 150,
+  "train": 120,
+  "test": 30,
+  "split_seed": 29,
+  "tree_seed": 11,
+  "depth": 3,
+  "repeats": 1,
+  "split": "stratified random holdout",
+  "runs": [
+    {
+      "run": "tree",
+      "phase": "test",
+      "metric": "balanced accuracy",
+      "score": 0.9667
+    },
+    {
+      "run": "majority",
+      "phase": "test",
+      "metric": "balanced accuracy",
+      "score": 0.3333
+    }
+  ]
+}

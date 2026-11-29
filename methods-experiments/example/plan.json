@@ -1,0 +1,441 @@
+{
+  "case_id": "iris-illustration",
+  "sources": {
+    "setup": {
+      "file": "observed.json",
+      "run": "pilot",
+      "phase": "setup",
+      "kind": "recorded"
+    },
+    "test": {
+      "file": "observed.json",
+      "run_field": "run",
+      "phase_field": "phase",
+      "kind": "recorded"
+    },
+    "code": {
+      "file": "pilot.py",
+      "run": "pilot",
+      "phase": "setup",
+      "kind": "code"
+    }
+  },
+  "facts": [
+    {
+      "id": "data",
+      "name": "data",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/data"
+          }
+        }
+      ]
+    },
+    {
+      "id": "version",
+      "name": "version",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/version"
+          }
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "name": "python",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/python"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "name": "rows",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/rows"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "name": "train",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/train"
+          }
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "name": "test",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/test"
+          }
+        }
+      ]
+    },
+    {
+      "id": "split_seed",
+      "name": "split_seed",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/split_seed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_seed",
+      "name": "tree_seed",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/tree_seed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "depth",
+      "name": "depth",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/depth"
+          }
+        }
+      ]
+    },
+    {
+      "id": "repeats",
+      "name": "repeats",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/repeats"
+          }
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "name": "split",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "setup",
+          "at": {
+            "pointer": "/split"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_score",
+      "name": "tree_score",
+      "run": "tree",
+      "phase": "test",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "test",
+          "at": {
+            "pointer": "/runs/0/score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "majority_score",
+      "name": "majority_score",
+      "run": "majority",
+      "phase": "test",
+      "accept": [
+        "recorded"
+      ],
+      "links": [
+        {
+          "source": "test",
+          "at": {
+            "pointer": "/runs/1/score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "name": "target",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "code"
+      ],
+      "links": [
+        {
+          "source": "code",
+          "at": {
+            "lines": [
+              12,
+              12
+            ],
+            "quote": "stratify=data.target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "name": "baseline",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "code"
+      ],
+      "links": [
+        {
+          "source": "code",
+          "at": {
+            "lines": [
+              16,
+              16
+            ],
+            "quote": "DummyClassifier(strategy='most_frequent')"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "name": "fit",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "code"
+      ],
+      "links": [
+        {
+          "source": "code",
+          "at": {
+            "lines": [
+              17,
+              17
+            ],
+            "quote": "model.fit(xtrain,ytrain)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metric",
+      "name": "metric",
+      "run": "pilot",
+      "phase": "setup",
+      "accept": [
+        "code"
+      ],
+      "links": [
+        {
+          "source": "code",
+          "at": {
+            "lines": [
+              18,
+              18
+            ],
+            "quote": "balanced_accuracy_score(ytest,model.predict(xtest))"
+          }
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "title": "Data and experimental design",
+      "paragraphs": [
+        [
+          {
+            "text": "We used {{data}} distributed with scikit-learn {{version}} (Python {{python}}).",
+            "supports": [],
+            "scopes": [
+              [
+                "pilot",
+                "setup"
+              ]
+            ]
+          },
+          {
+            "text": "A {{split}} partitioned {{rows}} observations into {{train}} training and {{test}} test observations with split seed {{split_seed}}; stratification used the class labels.",
+            "supports": [
+              "target"
+            ],
+            "scopes": [
+              [
+                "pilot",
+                "setup"
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "title": "Methods and evaluation",
+      "paragraphs": [
+        [
+          {
+            "text": "We fitted a decision tree with maximum depth {{depth}} and model seed {{tree_seed}}; the baseline predicted the most frequent training class.",
+            "supports": [
+              "baseline",
+              "fit"
+            ],
+            "scopes": [
+              [
+                "pilot",
+                "setup"
+              ]
+            ]
+          },
+          {
+            "text": "Both classifiers were fitted on the training subset and evaluated on the same held-out observations using balanced accuracy.",
+            "supports": [
+              "fit",
+              "metric"
+            ],
+            "scopes": [
+              [
+                "pilot",
+                "setup"
+              ]
+            ]
+          }
+        ],
+        [
+          {
+            "text": "Held-out balanced accuracy was {{tree_score}} for the tree and {{majority_score}} for the baseline.",
+            "supports": [],
+            "scopes": [
+              [
+                "tree",
+                "test"
+              ],
+              [
+                "majority",
+                "test"
+              ]
+            ],
+            "comparison_basis": "Both scored on identical ytest using the same metric in pilot.py."
+          },
+          {
+            "text": "We evaluated {{repeats}} split; variation across alternative splits was not estimated.",
+            "supports": [],
+            "scopes": [
+              [
+                "pilot",
+                "setup"
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "title": "Reproducibility",
+      "paragraphs": [
+        [
+          {
+            "text": "To reproduce the illustrative results, install scikit-learn {{version}} and run `python example/pilot.py` from the Skill directory; the script prints the split sizes, seeds, and held-out scores as JSON.",
+            "scopes": [
+              [
+                "pilot",
+                "setup"
+              ]
+            ],
+            "supports": [
+              "fit",
+              "metric"
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

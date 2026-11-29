@@ -1,0 +1,1 @@
+{"run":"R17","phase":"train","data":"Reviews-mini v2","preprocessing":"lowercase text","batch":32,"epochs":3,"baseline":"linear classifier","split":"fixed split A","metric":"macro-F1","command":"python train.py --config r17.json"}
