@@ -38,6 +38,20 @@ def select_engine(entry, requested):
         if name not in ENGINES:raise ValueError("Unknown TeX directive: "+name+"; specify --engine")
         return name,"main-file directive"
     preamble=re.sub(r"(?m)(?<!\\)%.*$","",source).partition(r"\begin{document}")[0]
+    # Resolve literal relative preamble inputs. The engine must be selected before TeX can read them.
+    visited={entry.resolve()}
+    def expand(text,depth=0):
+        if depth>=8:return text
+        def include(m):
+            child=entry.parent/m[1]
+            if not child.suffix:child=child.with_suffix(".tex")
+            child=child.resolve()
+            if entry.parent.resolve() not in child.parents or child in visited or not child.is_file():return ""
+            visited.add(child)
+            inner=re.sub(r"(?m)(?<!\\)%.*$","",child.read_text(errors="replace"))
+            return expand(inner,depth+1)
+        return re.sub(r"\\input\s*\{([\w./-]+)\}",include,text)
+    preamble=expand(preamble)
     packages=set()
     for group in re.findall(r"\\(?:usepackage|RequirePackage)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}",preamble):
         packages.update(name.strip() for name in group.split(","))

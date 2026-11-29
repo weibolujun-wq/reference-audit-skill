@@ -50,10 +50,21 @@ def run(source,out,main=None,engine="auto"):
                 break
             aux=entry.with_suffix(".aux")
             bcf=entry.with_suffix(".bcf")
-            auxtext=aux.read_text(errors="replace") if aux.exists() else ""
-            backend="biber" if bcf.exists() else "bibtex" if r"\bibdata" in auxtext else None
+            auxfiles=[aux] if aux.exists() else []
+            controls=[]
+            visited=set()
+            while auxfiles:
+                path=auxfiles.pop()
+                if path in visited:continue
+                visited.add(path)
+                lines=path.read_text(errors="replace").splitlines()
+                controls.extend(line for line in lines if line.startswith((r"\citation",r"\bibstyle",r"\bibdata")))
+                for child in re.findall(r"\\@input\{([^{}]+\.aux)\}","\n".join(lines)):
+                    part=(entry.parent/child).resolve()
+                    if entry.parent.resolve() in part.parents and part.is_file():auxfiles.append(part)
+            backend="biber" if bcf.exists() else "bibtex" if any(l.startswith(r"\bibdata") for l in controls) else None
             if backend:
-                control=bcf.read_bytes() if backend=="biber" else "\n".join(line for f in sorted(entry.parent.rglob("*.aux")) for line in f.read_text(errors="replace").splitlines() if line.startswith((r"\citation",r"\bibstyle",r"\bibdata"))).encode()
+                control=bcf.read_bytes() if backend=="biber" else "\n".join(controls).encode()
                 if control!=bib_state:
                     args=[backend,entry.stem]
                     blog=logs/f"{backend}-{turn}.txt"

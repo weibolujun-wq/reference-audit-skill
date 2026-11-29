@@ -1,0 +1,44 @@
+{
+  "project": {
+    "results.tex": "\\section{Results}\nCalibration follows Equation~\\ref{tab:measure}. Table~\\ref{tab:measure} lists the observed means.\n\\begin{equation}\n y_i = x_i^3 \\label{eq:cal}\n\\end{equation}\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lrr}\nGroup & Mean & SD \\\\\nA & 1.20 & 3.250 \\\\\nB & 4.50 & 0.80 \\\\\n\\end{tabular}\n\\caption{Calibration results}\\label{tab:measure}\n\\end{table}\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lr}Group & Mean \\\\ A & 3.250 \\\\ \\end{tabular}\n\\caption{Independent check}\\label{tab:control}\n\\end{table}\n",
+    "main.tex": "\\documentclass{article}\n\\usepackage{amsmath}\n\\title{Calibration study}\n\\author{A. Example}\n\\begin{document}\n\\maketitle\n\\input{results}\n\\end{document}\n"
+  },
+  "materials": {
+    "notes.txt": "The calibration statement refers to the calibration equation (eq:cal).\n",
+    "equation.txt": "y_i = x_i^2\n",
+    "data.csv": "Group,Mean,SD\nA,3.250,1.20\nB,4.50,0.80\n"
+  },
+  "contract": {
+    "checks": [
+      {
+        "kind": "formula",
+        "file": "results.tex",
+        "label": "eq:cal",
+        "source": "facts/equation.txt"
+      },
+      {
+        "kind": "table",
+        "file": "results.tex",
+        "label": "tab:measure",
+        "source": "facts/data.csv"
+      },
+      {
+        "kind": "reference",
+        "file": "results.tex",
+        "lead": "Calibration follows Equation~",
+        "target": "eq:cal",
+        "target_kind": "equation",
+        "source": "facts/notes.txt"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "text": "Equation 1"
+    },
+    {
+      "text": "A 3.250",
+      "same_line": true
+    }
+  ]
+}
