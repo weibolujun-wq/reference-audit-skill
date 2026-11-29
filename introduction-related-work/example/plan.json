@@ -1,0 +1,90 @@
+{
+  "case_id": "illustration",
+  "style": "author-year",
+  "evidence": [
+    {
+      "id": "a",
+      "passage": "A:1:1",
+      "quote": "We show that these representations can be easily added to existing models and significantly improve the state of the art across six challenging NLP problems, including question answering, textual entailment and sentiment analysis.",
+      "kind": "method"
+    },
+    {
+      "id": "b",
+      "passage": "B:1:1",
+      "quote": "We propose Universal Language Model Fine-tuning (ULMFiT), an effective transfer learning method that can be applied to any task in NLP, and introduce techniques that are key for fine-tuning a language model.",
+      "kind": "method"
+    },
+    {
+      "id": "p",
+      "passage": "P:1:1",
+      "quote": "We compare frozen contextual features with classifier fine-tuning on one sentiment dataset, using a shared train/test split.",
+      "kind": "method"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Introduction",
+      "paragraphs": [
+        [
+          {
+            "id": "c1",
+            "role": "background",
+            "text": "Adapting a language model to a downstream classifier requires a choice about how pretrained representations enter the task model.",
+            "evidence": [
+              "a",
+              "b"
+            ],
+            "reason": "Synthesis of two documented adaptation strategies."
+          }
+        ]
+      ]
+    },
+    {
+      "title": "Related work and study objective",
+      "paragraphs": [
+        [
+          {
+            "id": "c2",
+            "role": "related",
+            "text": "One route supplies contextual representations to an existing model.",
+            "evidence": [
+              "a"
+            ],
+            "reason": "Feature integration is explicit in the abstract."
+          },
+          {
+            "id": "c3",
+            "role": "related",
+            "text": "A second route fine-tunes the language model for the target task.",
+            "evidence": [
+              "b"
+            ],
+            "reason": "ULMFiT explicitly introduces language-model fine-tuning."
+          }
+        ],
+        [
+          {
+            "id": "c4",
+            "role": "gap",
+            "text": "These descriptions leave open how the two adaptation strategies compare on a shared sentiment split.",
+            "evidence": [
+              "a",
+              "b"
+            ],
+            "reason": "Neither supplied excerpt describes that controlled comparison.",
+            "scope": "Only the supplied descriptions; no field-wide absence claim."
+          },
+          {
+            "id": "c5",
+            "role": "contribution",
+            "text": "We compare frozen features and classifier fine-tuning on the same sentiment dataset and train/test split.",
+            "evidence": [
+              "p"
+            ],
+            "reason": "The pilot specifies this comparison; it supplies no performance result."
+          }
+        ]
+      ]
+    }
+  ]
+}

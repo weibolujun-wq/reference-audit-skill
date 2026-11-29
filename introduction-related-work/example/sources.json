@@ -1,0 +1,28 @@
+[
+  {
+    "id": "A",
+    "role": "prior",
+    "file": "prior-A.txt",
+    "author": "Peters et al.",
+    "year": 2018,
+    "title": "Deep Contextualized Word Representations",
+    "venue": "NAACL-HLT",
+    "identifier": "10.18653/v1/N18-1202"
+  },
+  {
+    "id": "B",
+    "role": "prior",
+    "file": "prior-B.txt",
+    "author": "Howard and Ruder",
+    "year": 2018,
+    "title": "Universal Language Model Fine-tuning for Text Classification",
+    "venue": "ACL",
+    "identifier": "10.18653/v1/P18-1031"
+  },
+  {
+    "id": "P",
+    "role": "own",
+    "file": "pilot.txt",
+    "title": "Illustrative pilot design — Methods §2"
+  }
+]
