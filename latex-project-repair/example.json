@@ -1,0 +1,4 @@
+{
+  "refs.bib": "@misc{example,author={Example, Ada},title={Illustrative report},year={2020}}\n",
+  "main.tex": "\\documentclass{article}\n\\begin{document}\nSee Table~\\ref{tab:missing}.\n\\begin{table}[h]\\centering\\caption{Observed values}\\label{tab:values}\n\\begin{tabular}{lr}Group&Value\\\\ A&3.25\\\\ B&4.50\\end{tabular}\n\\end{table}\nCitation~\\cite{example}.\\bibliographystyle{plain}\\bibliography{refs}\n\\end{document}\n"
+}
