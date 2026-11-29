@@ -1,0 +1,129 @@
+{
+  "materials": {
+    "one.md": "# Methods\n\nAdaptive Filter (AF) uses Sensor K.\n\nFilter Q outperforms Filter R at 20 C.\n",
+    "two.md": "# Results\n\nReader Unit uses Adaptive Filter.\n\nArray Frame (AF) was tested on Dataset X.\n\nReader Unit does not use Sensor K.\n"
+  },
+  "manifest": {
+    "papers": [
+      {
+        "id": "one",
+        "file": "one.md",
+        "terms": [
+          {
+            "key": "filter",
+            "label": "Adaptive Filter",
+            "type": "method",
+            "aliases": [
+              "AF"
+            ]
+          },
+          {
+            "key": "sensor",
+            "label": "Sensor K",
+            "type": "instrument"
+          },
+          {
+            "key": "q",
+            "label": "Filter Q",
+            "type": "method"
+          },
+          {
+            "key": "r",
+            "label": "Filter R",
+            "type": "method"
+          }
+        ],
+        "relations": [
+          {
+            "from": "q",
+            "to": "r",
+            "type": "outperforms",
+            "condition": "20 C",
+            "evidence": [
+              "Filter Q outperforms Filter R at 20 C."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "file": "two.md",
+        "terms": [
+          {
+            "key": "reader",
+            "label": "Reader Unit",
+            "type": "instrument"
+          },
+          {
+            "key": "filter2",
+            "label": "Adaptive Filter",
+            "type": "method"
+          },
+          {
+            "key": "frame",
+            "label": "Array Frame",
+            "type": "method",
+            "aliases": [
+              "AF"
+            ]
+          },
+          {
+            "key": "x",
+            "label": "Dataset X",
+            "type": "dataset"
+          },
+          {
+            "key": "sensor2",
+            "label": "Sensor K",
+            "type": "instrument"
+          }
+        ],
+        "align": [
+          {
+            "local": "filter2",
+            "with": [
+              "one",
+              "filter"
+            ],
+            "shared": "Adaptive Filter",
+            "reason": "The illustrative specifications identify the same filter; the distinct frame uses the abbreviation AF."
+          },
+          {
+            "local": "sensor2",
+            "with": [
+              "one",
+              "sensor"
+            ],
+            "shared": "Sensor K",
+            "reason": "The illustrative specifications name the same sensor, including in a negated sentence."
+          }
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "question": "Which sensor does Adaptive Filter use?",
+        "entity": "Adaptive Filter",
+        "relation": "uses"
+      },
+      {
+        "question": "Which object does AF mean?",
+        "entity": "AF"
+      },
+      {
+        "question": "Is there an evidenced two-hop path to Sensor K from Reader Unit?",
+        "entity": "Reader Unit",
+        "target": "Sensor K",
+        "path": [
+          "uses",
+          "uses"
+        ]
+      },
+      {
+        "question": "Where is Array Frame evaluated?",
+        "entity": "Array Frame",
+        "relation": "evaluated_on"
+      }
+    ]
+  }
+}

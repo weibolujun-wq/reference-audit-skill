@@ -1,0 +1,93 @@
+{
+  "papers": [
+    {
+      "id": "attention",
+      "file": "attention.pdf",
+      "pages": [
+        1,
+        5
+      ],
+      "terms": [
+        {
+          "key": "t",
+          "type": "method",
+          "label": "Transformer"
+        },
+        {
+          "key": "a",
+          "type": "concept",
+          "label": "attention mechanisms"
+        },
+        {
+          "key": "h",
+          "type": "concept",
+          "label": "multi-head attention"
+        }
+      ]
+    },
+    {
+      "id": "bert",
+      "file": "bert.pdf",
+      "pages": [
+        2,
+        13
+      ],
+      "terms": [
+        {
+          "key": "b",
+          "type": "method",
+          "label": "BERT"
+        },
+        {
+          "key": "t",
+          "type": "method",
+          "label": "Transformer"
+        },
+        {
+          "key": "m",
+          "type": "concept",
+          "label": "masked language models"
+        }
+      ],
+      "align": [
+        {
+          "local": "t",
+          "with": [
+            "attention",
+            "t"
+          ],
+          "shared": "Transformer",
+          "reason": "Devlin et al. describe BERT using the bidirectional Transformer and cite Vaswani et al. for its architecture. This match is at architecture-family level."
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "question": "Which mechanism does the Transformer use in these pages?",
+      "entity": "Transformer",
+      "relation": "uses"
+    },
+    {
+      "question": "Which model uses the Transformer?",
+      "entity": "Transformer",
+      "relation": "uses",
+      "direction": "in"
+    },
+    {
+      "question": "Is there a two-paper route from BERT to attention mechanisms?",
+      "entity": "BERT",
+      "target": "attention mechanisms",
+      "path": [
+        "uses",
+        "uses"
+      ]
+    },
+    {
+      "question": "Do these pages show that BERT outperforms the Transformer?",
+      "entity": "BERT",
+      "relation": "outperforms",
+      "target": "Transformer"
+    }
+  ]
+}
