@@ -1,16 +1,14 @@
 """Audit and optionally repair elementary LaTeX bindings against named source material."""
 import csv
 import hashlib
-import io
 import json
 import re
 from pathlib import Path
-from author import literal
+from table_cells import bound_cells
 
 COMMENT = re.compile(r"(?m)(?<!\\)%[^\n]*")
 LABEL = re.compile(r"\\label\s*\{([^{}]+)\}")
 ENV = re.compile(r"\\begin\{(equation\*?|align\*?|table\*?|figure\*?)\}([\s\S]*?)\\end\{\1\}")
-TAB = re.compile(r"\\begin\{tabular\}(?:\[[^\]]+\])?\{[lcr| ]+\}([\s\S]*?)\\end\{tabular\}")
 def masked(s):
     def blank(m):
         return re.sub(r"[^\n]", " ", m[0])
@@ -26,20 +24,6 @@ def within(root,name):
     return path
 def pick(envs,label,kinds):
     return unique((m for m in envs if m[1].rstrip("*") in kinds and label in LABEL.findall(m[2])), "Ambiguous or absent labeled environment "+label)
-def cells(s,base):
-    grid=[]
-    for row in re.finditer(r"(.*?)(?:(?<!\\)\\\\(?:\[[^\]]+\])?|$)",s,re.S):
-        if not row[1].strip():continue
-        group=[]
-        for m in re.finditer(r"(.*?)(?:(?<!\\)&|$)",row[1],re.S):
-            if m.start()==len(row[1]): break
-            raw=m[1];value=raw.strip()
-            if not value:raise ValueError("Empty or complex tabular cell")
-            start=base+row.start(1)+m.start(1)+len(raw)-len(raw.lstrip())
-            group.append((value,start,start+len(value)))
-        grid.append(group)
-    return grid
-
 def inspect(root,contract):
     spec=json.loads(contract.read_bytes()); findings=[]; patches={}
     for i,item in enumerate(spec["checks"],1):
@@ -56,38 +40,35 @@ def inspect(root,contract):
             envs=list(ENV.finditer(code));kind=item["kind"]
             if kind=="table":
                 env=pick(envs,item["label"],{"table"})
-                tab=unique(TAB.finditer(code,env.start(2),env.end(2)),"Expected one simple tabular")
-                grid=cells(tab[1],tab.start(1));rows=list(csv.reader(io.StringIO(text,newline=""),strict=True))
-                if not rows or not grid:raise ValueError("Empty table or CSV")
-                header=[v[0] for v in grid[0]]
-                if len(set(header))!=len(header) or len(set(rows[0]))!=len(rows[0]) or len(set(r[0] for r in rows[1:]))!=len(rows)-1:
-                    raise ValueError("Nonunique table row/column identity")
-                if header!=[literal(c) for c in rows[0]]:raise ValueError("Column names or order differ; review structure")
-                seen=[r[0][0] for r in grid[1:] if r]
-                if seen!=[literal(r[0]) for r in rows[1:] if r]:raise ValueError("Row names or order differ; review structure")
-                if any(len(r)!=len(header) for r in rows+grid):raise ValueError("Ragged table")
-                staged=[]
-                for ri,(r,g) in enumerate(zip(rows[1:],grid[1:]),2):
-                    for ci in range(1,len(r)):
-                        _,start,end=g[ci]
-                        if re.search(r"\\[A-Za-z]+|[{}$%]",raw[start:end]) and raw[start:end]!=literal(r[ci]):
-                            raise ValueError("Formatted or commented cell requires editorial review")
-                        staged.append((start,end,literal(r[ci]),f"{item['label']} / {r[0]} / {rows[0][ci]} / CSV row {ri}"))
-                for position in staged:compare(*position)
+                for position in bound_cells(raw,code,env,text,item["label"]):compare(*position)
             elif kind=="formula":
                 env=pick(envs,item["label"],{"equation","align"})
-                label=unique(LABEL.finditer(code,env.start(2),env.end(2)),"Expected single equation label")
-                spans=[(env.start(2),label.start()),(label.end(),env.end(2))]
+                a,b=env.span(2)
+                if env[1].startswith("align"):
+                    if r"\begin{" in code[a:b]:raise ValueError("Nested math alignment needs review")
+                    delimiters=list(re.finditer(r"\\\\(?:\[[^\]]*\])?",code[a:b]))
+                    starts=[a]+[a+m.end() for m in delimiters];ends=[a+m.start() for m in delimiters]+[b]
+                    a,b=unique(((u,v) for u,v in zip(starts,ends) if item["label"] in LABEL.findall(code[u:v])),"Equation row not unique")
+                    if len(re.findall(r"(?<!\\)&",code[a:b]))!=len(re.findall(r"(?<!\\)&",text)):
+                        raise ValueError("Source formula changes alignment structure")
+                label=unique(LABEL.finditer(code,a,b),"Expected single label in equation row")
+                spans=[(a,label.start()),(label.end(),b)]
                 start,end=unique(((a,b) for a,b in spans if code[a:b].strip()),"Formula spans multiple fragments")
                 # Preserve comments, environment, label and surrounding whitespace.
                 while start<end and raw[start].isspace():start+=1
                 while end>start and raw[end-1].isspace():end-=1
                 if "%" in raw[start:end] or not text.strip():raise ValueError("Unreviewed formula/comment structure")
+                if re.search(r"\\(?:tag|notag|nonumber|intertext|label|begin|end)\b",raw[start:end]+" "+text) or (env[1].startswith("align") and r"\\" in text):
+                    raise ValueError("Formula changes a numbering or structural command; review row manually")
                 compare(start,end,text.strip(),item["label"]+" / source expression")
             elif kind=="reference":
                 target=item["target"]
-                if target not in text or not item["lead"].strip():raise ValueError("Missing target ID in supplied source note or empty phrase")
+                if not re.search(r"(?<![\w:-])"+re.escape(target)+r"(?![\w:-])",text) or not item["lead"].strip():raise ValueError("Missing target ID in supplied source note or empty phrase")
+                dest=item.get("target_file",item["file"])
+                if dest!=item["file"]:
+                    envs=list(ENV.finditer(masked(within(root,dest).read_text())))
                 pick(envs,target,{item["target_kind"]})
+                base["target_file"]=dest
                 m=unique(re.finditer(re.escape(item["lead"])+r"\\(?:eqref|ref|autoref|pageref)\s*\{([^{}]+)\}",code),"Ambiguous or absent prose-to-reference anchor")
                 compare(m.start(1),m.end(1),target,item["lead"])
             else:raise ValueError("Unsupported binding kind "+kind)

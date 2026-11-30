@@ -13,14 +13,14 @@ python3 "$S/deliver.py" "$W/corrected/project" "$W/release" --main main.tex --ch
 ```
 将 source.zip（可编辑工程）、manuscript.pdf、delivery.json 及必要的原始日志、source-map.json、decisions.json、changes.diff 按案例要求命名并放到 /app/output。工具的状态和附件名对照实际 case.json 填入正式 result.json。请核实模板必填字段、公式含义、图片和版式，按实际完成程度说明剩余问题。
 
-**核验能编译但内容不符的项目。** 对公式、CSV 表格、交叉引用，先将题给的权威原料保存在工作区，在 contract.json 列出逐项检查。完整格式见 binding-example.json。kind=formula 按标签锁定公式并核对材料中的逐字 TeX 表达式；kind=table 按表标签、表头、行名、单元格位置对照 CSV；kind=reference 按原句前缀 lead 找具体引用命令，核对材料中注明的目标 ID、环境类型。若材料未给标签，先由 Agent 阅读题注或公式，给出从原段落到所选目标的依据，并将原文与映射一并留档。各项 file 为受检的项目内相对路径，source 为审阅依据相对于 contract 所在目录的路径。
+**核验能编译但内容不符的项目。** 对公式、CSV 表格、交叉引用，先将题给的权威原料保存在工作区，在 contract.json 列出逐项检查。基本格式见 binding-example.json。多文件、多行公式与书刊样式表格见 layout-example.json，其中 contract、project、materials 分别演示调用计划、工程和事实底稿。kind=formula 按标签锁定公式并核对材料中的逐字 TeX 表达式；kind=table 按表标签、表头、行名、单元格位置对照 CSV；kind=reference 按原句前缀 lead 找具体引用命令，核对材料中注明的目标 ID、环境类型。若材料未给标签，先由 Agent 阅读题注或公式，给出从原段落到所选目标的依据，并将原文与映射一并留档。各项 file 为受检的项目内相对路径，source 为审阅依据相对于 contract 所在目录的路径。
 
 ```sh
 python3 "$S/revise.py" "$W/project" "$W/contract.json" "$W/audit" --main main.tex --checks "$W/visible.json"
 python3 "$S/revise.py" "$W/project" "$W/contract.json" "$W/final" --main main.tex --checks "$W/visible.json" --fix
 ```
 
-首轮发现差异时状态为 partial，并保留文件、行号、期望值、实际值和材料 SHA-256。只有在原料、受检对象与意图已确认后使用 --fix。候选位置不唯一、行列结构不一致、宏展开或带复杂格式的单元格需人工复核。程序复核已检查源码确实被最终 TeX 编译加载。交付 final/delivery/source.zip、final/delivery/manuscript.pdf、final/before.json、final/after.json、final/changes.diff，并用 final/result.json 的整体状态填写正式输出合同（delivery 子目录里的记录为编译状态）。按阅读者要求用清楚的文件名保留源码包、PDF 和逐项修订依据。缺少作者、机构、材料、目标期刊样式等信息要在对应字段注明。公式检查按作者确认的写法核对；公式等价性由 Agent 复查。支持普通 equation/align 和基本矩形 tabular。目标在另一个文件、长表、多级合并表头、复杂宏等情形须对照主文件及真实 PDF 手工定位。
+首轮发现差异时状态为 partial，并保留文件、行号、期望值、实际值和材料 SHA-256。只有在原料、受检对象与意图已确认后使用 --fix。候选位置不唯一、行列结构不一致、宏展开或带复杂格式的单元格需人工复核。程序复核已检查源码确实被最终 TeX 编译加载。交付 final/delivery/source.zip、final/delivery/manuscript.pdf、final/before.json、final/after.json、final/changes.diff，并用 final/result.json 的整体状态填写正式输出合同（delivery 子目录里的记录为编译状态）。按阅读者要求用清楚的文件名保留源码包、PDF 和逐项修订依据。缺少作者、机构、材料、目标期刊样式等信息要在对应字段注明。公式检查按作者确认的写法核对；公式等价性由 Agent 复查。可按标签定位 equation 或多行 align 中的一行。表格可使用 booktabs、tabular、tabularx 和布局列指令，首列 CSV 键及各列名称需唯一。按键核对允许显示顺序与 CSV 不同，单元格的数值精度和样式命令保留。引用目标在另一个文件时填写 target_file，--fix 会先用原工程的编译记录确认两个文件均已加载。跨页长表、合并格、特殊编号命令或复杂宏需要对照源码和 PDF 人工定位。
 
 **写稿时绑定来源。** 调用 python3 "$S/author.py" 模板目录 材料目录 plan.json 新工作目录。plan 样式见 author-example.json；blocks 的每项包括 kind、源文件、目标 .tex 文件、唯一替换 marker 及 basis（具体来源和采用原因）。prose 按行号摘取文字并转义特殊字符，formula 按行号取材料中已核实的 TeX 数学内容，table 把矩形 CSV 转成可编辑 tabular，保留文本、数值精度和原始行列。标题、编号和浮动环境由模板提供。遇合并单元格、跨页长表、多层表头或数学表达式单元格，依据原文手工设计表结构，核查逐格对应；不要把这些输入直接当普通矩形数据处理。输出原始材料哈希、行号/表规模和变更位置，保留 diff。原文为 PDF/Word 时应记录材料原页码/段落及转写依据，再使用工作快照。
 
@@ -49,3 +49,5 @@ python3 check_pdf.py final/project/main.pdf visible.json verified.json
 第一次构建预期显示 partial 并以非零码退出。继续执行修复后两处数值 3.25、4.50 和表 1 引用应在 PDF 可读，示例书目有一项。日志完整保存在每次输出目录的 logs；表格值、文章与引用均为示意。复用时替换整个示例计划和核验项，按论文语言及目标样式编写。局限包括动态生成的标签与宏、嵌入图片的公式、非标准参考文献流程、字体替换及需人工判断的模板布局。
 
 完整写作示例：python3 "$S/selfcheck.py" "$W/new-selfcheck" 。它从独立的文字、公式片段与 CSV 生成新工程、交付源码包并解压复编。详见 VALIDATION.md 的旧版对照与未覆盖范围。
+
+可运行 `python3 -B check_publisher.py 新目录` 从底稿生成一次完整修订、解压源码包并独立复编。使用 `--penguins 原始数据.csv` 可重新计算示例的各组样本数和均值。输出报告里的 source_zip、pdf 和 build_record 均相对于该报告所在目录。

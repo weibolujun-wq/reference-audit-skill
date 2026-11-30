@@ -23,6 +23,10 @@ relations 的 evidence 支持逐字引文字符串，或含 quote、page、ancho
 
 queries 填写题目原问题及参数。用 entity、relation、target（可选对端）、direction、condition、basis 限定一跳查询；用 entity、target、path（1 至 3 个有序关系类型）回答跨论文路径，每一步分别出示证据。未指定科学问题时，可给证据能支持的正向、反向与范围受限的问题。至少就实际材料复跑三项查询，保存有答案、待消歧、缺乏材料支持等各自的依据。
 
+**多指标结果表。** 需要回答某个方法的具体指标或条件差值时，给对应 paper 加 tables。每项含物理 page、行名列 row_header、指标列名数组 columns 和 rows（本篇实体 key → 表上逐字行名）；可用 table_id 在同页多表间消歧。见 table-example.json。程序用原文行列交点生成 has_result 边，存表头、数据行、单元格原值、三个字符区间、页与区块。可读取 PDF 表格行和 Markdown 管道表格。合并表头、重复行名、缺字符号、复合值会进入复核清单。遇这些结构，应从原页补充手工定位的证据，并标注裁决范围。
+
+查询可写 {"question":"题给问题","measurement":{"entity":"实际方法名","column":"实际列名"}}。加入 relative_to 可求左对象减右对象；两个值必须位于同一篇论文同一张表的同一列。保留原有精度与单位，区分数值差、性能优劣和显著性。answers.md 为便于阅读的逐问答案，queries.json 和完整图保留机器可读事实与偏移。跨篇路径支持指定条件、方向和证据层。对跨多篇的实体同一性，整组已确认标识必须相容；相同名称或缩写遇不同 DOI 时分开并保留原因。
+
 交付时读取 run.json、graph.json、entities.json、queries.json、graph.graphml、indexes 和 annotations。entities.json 将确认对齐的来源节点归为同一实体，保留各出处与 ID；queries.json 返回符合条件的事实、证据子图和无解范围。给案例读者写出具体答案、适用条件及原文定位，附可执行查询。为 case.json 的每一个原 output_contract 字段填写实际值，保留 case_id、状态、材料缺口和证据。Agent 应把正式 result.json 与指定附件实际写入 /app/output，并打开 GraphML、JSON，按页复查关键边。下面是需要细粒度增量维护时的底层接口。
 
 ## 读取范围与建立索引

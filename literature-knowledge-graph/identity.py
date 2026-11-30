@@ -12,7 +12,14 @@ def align(graph,local,proposals,reject):
         try:
             left=graph['nodes'][local[item['local']]];right=graph['nodes'][item['existing']]
             if left['type']!=right['type'] or left['document']==right['document']:raise ValueError('Alignment needs the same type in different documents')
+            from query import component
             ids1=left.get('identifiers',{});ids2=right.get('identifiers',{})
+            group_ids={}
+            for uid in component(graph,[left["id"],right["id"]]):
+                for scheme,ident in graph["nodes"][uid].get("identifiers",{}).items():
+                    group_ids.setdefault(scheme,set()).add(ident.casefold() if scheme=="doi" else ident)
+            if any(len(vals)>1 for vals in group_ids.values()):
+                raise ValueError("Contradictory intrinsic identifiers in the proposed equivalence group")
             if any(normal(ids1[k])!=normal(ids2[k]) for k in ids1.keys() & ids2.keys()):
                 raise ValueError('Conflicting intrinsic identifiers')
             term=normal(item['shared'])

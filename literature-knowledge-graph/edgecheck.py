@@ -68,6 +68,12 @@ def table_win(left,right,edge,quotes):
         if not any(spans(node,q) and re.findall(r"(?<![\w.])[-+]?\d+(?:\.\d+)?(?![\w.])",q)==[raw] for q in quotes):return False
         vals.append(Decimal(raw))
     return vals[0]>vals[1] if direction=="higher" else vals[0]<vals[1]
+QUANTITY=re.compile(r"(?<![\w.])([-+−]?\d+(?:\.\d+)?)(?:[ \t]*(°[CF]|℃|℉|%|‰|kHz|MHz|Hz|ms|mm|cm|kg|mL|min|[KCFsgm])(?![A-Za-z]))?(?!\w|\.\d)")
+def quantities(text):
+    return {(m[1].replace("−","-"),(m[2] or "").replace("℃","°C").replace("℉","°F")) for m in QUANTITY.finditer(text)}
+def scoped(condition,statement):
+    given=quantities(statement)
+    return all(any(v==n and (not unit or unit==u) for v,u in given) for n,unit in quantities(condition))
 def guard(left,right,edge,refs):
     quotes=[r["quote"] for r in refs];basis=edge.get("basis","direct");rel=edge["type"]
     if not all(any(spans(n,q) for q in quotes) for n in (left,right)):
@@ -83,5 +89,5 @@ def guard(left,right,edge,refs):
     for q in quotes:
         for part in clauses(q):
             if NEG.search(part) or HEDGE.search(part) or basis=="direct" and ATTRIBUTION.search(part):continue
-            if matching(left,right,rel,part):return
+            if scoped(str(edge.get("condition","")),part) and matching(left,right,rel,part):return
     raise ValueError("No supported affirmative predicate in this direction and attribution layer; verify clause, antecedent or table")

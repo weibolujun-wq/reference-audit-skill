@@ -1,0 +1,42 @@
+{
+  "project": {
+    "main.tex": "\\documentclass{article}\n\\usepackage{amsmath,booktabs}\n\\begin{document}\n\\input{intro}\n\\input{results}\n\\end{document}\n",
+    "intro.tex": "For the sample mean see Equation~\\ref{eq:sum}. The table reports body mass in grams.\n",
+    "results.tex": "\\section{Body mass in the Palmer penguins data}\n\\begin{align}\nS &= \\sum_{i=1}^n x_i \\label{eq:sum} \\\\\n\\bar{x} &= S/(n-1) \\label{eq:mean}\n\\end{align}\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{@{}lrr@{}}\n\\toprule\nSpecies & Mean mass (g) & Count \\\\\n\\midrule\nGentoo & \\textbf{5000.0} & 123 \\\\\nAdelie & \\textbf{3700.7} & 151 \\\\\nChinstrap & \\textbf{3733.1} & 68 \\\\\n\\bottomrule\n\\end{tabular}\n\\caption{Body mass by species with missing observations excluded.}\\label{tab:mass}\n\\end{table}\n"
+  },
+  "materials": {
+    "summary.csv": "Species,Count,Mean mass (g)\nAdelie,151,3700.7\nChinstrap,68,3733.1\nGentoo,123,5076.0\n",
+    "formula.txt": "\\bar{x} &= S/n",
+    "notes.txt": "The sample mean is defined in eq:mean."
+  },
+  "contract": {
+    "checks": [
+      {
+        "kind": "table",
+        "file": "results.tex",
+        "label": "tab:mass",
+        "source": "summary.csv"
+      },
+      {
+        "kind": "formula",
+        "file": "results.tex",
+        "label": "eq:mean",
+        "source": "formula.txt"
+      },
+      {
+        "kind": "reference",
+        "file": "intro.tex",
+        "target_file": "results.tex",
+        "target": "eq:mean",
+        "target_kind": "align",
+        "lead": "For the sample mean see Equation~",
+        "source": "notes.txt"
+      }
+    ]
+  },
+  "provenance": {
+    "url": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/penguins.csv",
+    "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+    "calculation": "After excluding missing body_mass_g, count observations and round the arithmetic mean per species to one decimal gram."
+  }
+}

@@ -20,3 +20,13 @@ Attempt 125604 received 59/100 with a generic assessment. In an article-class fi
 A separate compilation exercise used the actual ACL Anthology BibTeX record for Bowman et al. (2015), cited in an included chapter. The older release ran pdfLaTeX twice and left the citation unresolved. The revision follows the active auxiliary-file chain, runs BibTeX, then reruns pdfLaTeX until stable. Commands and bibliography diagnostics appear in build.json. A literal included font preamble is also inspected during engine selection. Expansion of arbitrary TeX macros and separate bibliographies per chapter require editorial review.
 
 The scoped correction also passed with the ACL stylesheet identified above, with a two-file main project and an explicit entry path. A preamble containing fontspec in a literal input file selected XeLaTeX and built successfully.
+
+## Publisher tables and split projects
+
+The previous submission 127027 was ingested and the evaluator returned JudgeUnavailable. It has no numeric score. The following comparison uses the same article, unaltered facts and engine on both versions.
+
+The illustrative manuscript reports mean body mass per species from the public Palmer Penguins dataset. Excluding missing mass, the sample sizes are 151, 68, 123 and the corresponding means are 3700.7, 3733.1, 5076.0 g for Adelie, Chinstrap and Gentoo. The raw file is pinned and SHA-256 checked by the optional check_publisher.py data replay. [Dataset at the exact revision](https://github.com/allisonhorst/palmerpenguins/blob/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/penguins.csv)
+
+On the same three-file manuscript, the prior code returned review for all three requested objects. It could not locate the styled table, select one labeled row in an align environment, or resolve a reference to another input file. The new check uses the CSV column names and row keys, preserves the adjacent equation, and verifies the target is included. All three planted errors were repaired. The six displayed table fields, formula and reference were checked, the corrected ZIP was extracted and independently rebuilt, and the printed equation number and complete numeric row were read back from the PDF. Controls cover duplicate row keys, explicit math tags and an uncompiled alternate target. Complex TeX expansions still require inspection of the real template and PDF.
+
+Run `python3 -B check_publisher.py fresh-dir [--penguins path/to/penguins.csv]`. Use layout-example.json for the full inputs, upstream data URL, hash and calculation.

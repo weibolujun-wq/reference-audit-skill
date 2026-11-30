@@ -6,13 +6,35 @@ from pathlib import Path
 from bindings import inspect,apply
 from project import prepare
 from deliver import deliver
+from build import run
 
 def dump(path,data):path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n")
+def loaded_sources(project,entry):
+    root=project.resolve();main=root/entry;fls=main.with_suffix(".fls")
+    if not fls.exists():return set()
+    loaded=set()
+    for line in fls.read_text(errors="replace").splitlines():
+        if line.startswith("INPUT "):
+            path=(main.parent/line[6:]).resolve()
+            if root in path.parents:loaded.add(str(path.relative_to(root)))
+    return loaded
+
 def revise(source,contract,out,main=None,engine="auto",checks=None,fix=False):
     if out.resolve()==source.resolve() or source.resolve() in out.resolve().parents:raise ValueError("Choose a new output outside the original project")
     out.mkdir(parents=True,exist_ok=False)
     root=(out/"revised").resolve();entry=prepare(source,root,main)
-    before,changes=inspect(root,contract);dump(out/"before.json",before)
+    before,changes=inspect(root,contract)
+    cross_file=[r for r in before if r.get("target_file",r["file"])!=r["file"] and r["status"]=="mismatch"]
+    if fix and cross_file:
+        original_build=out/"initial-build"
+        initial=run(root,original_build,str(entry.relative_to(root)),engine)
+        loaded=loaded_sources(original_build/"project",entry.relative_to(root))
+        for r in cross_file:
+            if initial["status"]=="failed" or not {r["file"],r["target_file"]}<=loaded:
+                edit=(r["start"],r["end"],r["actual"],r["expected"])
+                if edit in changes[r["file"]]:changes[r["file"]].remove(edit)
+                r.update(status="review",reason="Original build did not establish that both reference source and target are loaded")
+    dump(out/"before.json",before)
     if fix: apply(root,changes)
     after,_=inspect(root,contract)
     diff=[]
@@ -22,16 +44,16 @@ def revise(source,contract,out,main=None,engine="auto",checks=None,fix=False):
     (out/"changes.diff").write_text("".join(diff))
     result=deliver(root,out/"delivery",str(entry.relative_to(root)),engine,checks)
     if result.get("pdf"):
-        fls=(out/"delivery/build/project"/entry.relative_to(root)).with_suffix(".fls")
-        compiled_root=(out/"delivery/build/project").resolve()
-        cwd=(compiled_root/entry.relative_to(root)).parent
-        loaded={(cwd/l[6:]).resolve() for l in fls.read_text(errors="replace").splitlines() if l.startswith("INPUT ")} if fls.exists() else set()
-        for name in sorted({a["file"] for a in after}):
-            if (compiled_root/name).resolve() not in loaded:
+        loaded=loaded_sources(out/"delivery/build/project",entry.relative_to(root))
+        for name in sorted({a[k] for a in after for k in ("file","target_file") if k in a}):
+            if name not in loaded:
                 after.append(dict(file=name,status="review",reason="Checked source not loaded in final TeX run"))
     if result["status"]=="success" and (not after or any(a["status"]!="match" for a in after)):
         result["status"]="partial"
-    result["audit"]={"initial":"before.json","final":"after.json","diff":"changes.diff","applied":bool(fix and changes)}
+    result["audit"]={"initial":"before.json","final":"after.json","diff":"changes.diff","applied":bool(fix and any(changes.values()))}
+    result["build_record"]="delivery/"+result["build_record"]
+    if result.get("pdf"):result["pdf"]="delivery/"+result["pdf"]
+    if (out/"delivery/source.zip").is_file():result["source_zip"]="delivery/source.zip"
     dump(out/"after.json",after);dump(out/"result.json",result)
     return result
 if __name__=="__main__":

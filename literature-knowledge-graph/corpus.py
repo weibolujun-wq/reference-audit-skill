@@ -13,6 +13,9 @@ from query import candidates as node_matches,component,query
 from identity import align
 from conflicts import conflicts
 from export_graphml import export
+from coordination import coordinated
+from answer_text import render
+from measurements import add_table,answer as measurement_answer
 
 def grounded(indexed,raw):
     ref={"quote":raw} if isinstance(raw,str) else dict(raw)
@@ -69,6 +72,10 @@ def extract(paper,ix):
             seen=[(k,n) for k,n in nodes.items() if spans(n,s)]
             if len(seen)<2:continue
             if len(seen)>2:
+                recovered=coordinated(s,ref,nodes,explicit)
+                if recovered:
+                    rels.extend(recovered)
+                    continue
                 if len(opportunities)<50:opportunities.append(dict(reason="Multiple possible endpoints; read the clause",evidence=ref))
                 continue
             if NEG.search(s) or HEDGE.search(s) or ATTRIBUTION.search(s):
@@ -95,6 +102,7 @@ def canonical(g):
     return groups,membership
 
 def ask(g,spec,membership):
+    if "measurement" in spec:return measurement_answer(g,spec["measurement"],membership,node_matches)
     if "path" not in spec:
         fields={k:spec[k] for k in ("entity","relation","direction","condition","basis","target") if k in spec}
         if fields.get("direction","out") not in ("in","out"):raise ValueError("direction must be in or out")
@@ -106,9 +114,15 @@ def ask(g,spec,membership):
         choices={membership[n["id"]] for n in node_matches(g,value)}
         if len(choices)!=1:return {"status":"ambiguous_entity" if choices else "no_entity","term":value,"candidates":sorted(choices)}
         ids.append(next(iter(choices)))
+    basis=spec.get("basis","direct");direction=spec.get("direction","out")
+    if basis not in ("direct","reported","inference","any") or direction not in ("out","in"):
+        raise ValueError("Unsupported path basis or direction")
+    origin,end=("source","target") if direction=="out" else ("target","source")
     ordered={}
     for edge in g["edges"].values():
-        if edge["basis"]=="direct":ordered.setdefault((membership[edge["source"]],edge["type"]),[]).append(edge)
+        if basis!="any" and edge["basis"]!=basis:continue
+        if "condition" in spec and edge["condition"]!=spec["condition"]:continue
+        ordered.setdefault((membership[edge[origin]],edge["type"]),[]).append(edge)
     paths=[];count=0;truncated=False
     def visit(n,chain,visited):
         nonlocal count,truncated
@@ -118,7 +132,7 @@ def ask(g,spec,membership):
         for e in ordered.get((n,steps[len(chain)]),[]):
             if count>=5000 or len(paths)>=50:truncated=True;return
             count+=1
-            nxt=membership[e["target"]]
+            nxt=membership[e[end]]
             if nxt not in visited:visit(nxt,chain+[e],visited|{nxt})
     visit(ids[0],[],{ids[0]})
     nodes={k for path in paths for e in path for k in [e["source"],e["target"]]}
@@ -147,6 +161,10 @@ def run(manifest,out):
             candidate=build(ix,anno,g);g=candidate;indexes[pid]=ix
             g["documents"][ix["sha256"]]["scope_pages"]=ix.get("scope_pages","all")
             locals_[pid]={n["key"]:node_id(ix["sha256"],n["type"],n["key"]) for n in anno["entities"] if node_id(ix["sha256"],n["type"],n["key"]) in g["nodes"]}
+            for table in paper.get("tables",[]):
+                try:
+                    for problem in add_table(g,ix,pid,locals_[pid],table):errors.append(dict(paper=pid,kind="table",**problem))
+                except (ValueError,KeyError,TypeError) as exc:errors.append(dict(paper=pid,kind="table",reason=str(exc)))
             pending.extend((pid,a) for a in paper.get("align",[]));errors.extend(dict(paper=pid,**v) for v in issues)
             queue.extend(dict(paper=pid,**v) for v in hints)
         except (OSError,ValueError,KeyError,TypeError,RuntimeError) as e:errors.append(dict(paper=pid,kind="input",reason=str(e)))
@@ -174,6 +192,7 @@ def run(manifest,out):
             answer["examined_sources"]=[{"file":d["file"],"pages":d.get("scope_pages","all")} for d in g["documents"].values()]
         answers.append(dict(question=q,result=answer))
     write(out/"queries.json",answers)
+    (out/"answers.md").write_text(render(answers,g),encoding="utf-8")
     if any(a["result"]["status"] in ("cannot_determine","partial_search") for a in answers):
         g["status"]="partial";write(out/"graph.json",g)
     summary=dict(status=g["status"],inputs={pid:ix["sha256"] for pid,ix in indexes.items()},source_nodes=len(g["nodes"]),

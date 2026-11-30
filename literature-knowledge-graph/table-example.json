@@ -1,0 +1,68 @@
+{
+  "papers": [
+    {
+      "id": "bert",
+      "file": "bert.pdf",
+      "pages": [
+        6
+      ],
+      "discover": false,
+      "terms": [
+        {
+          "key": "base",
+          "type": "method",
+          "label": "BERTBASE"
+        },
+        {
+          "key": "large",
+          "type": "method",
+          "label": "BERTLARGE"
+        },
+        {
+          "key": "gpt",
+          "type": "method",
+          "label": "OpenAI GPT"
+        }
+      ],
+      "tables": [
+        {
+          "page": 6,
+          "row_header": "System",
+          "columns": [
+            "RTE",
+            "Average"
+          ],
+          "rows": {
+            "base": "BERTBASE",
+            "large": "BERTLARGE",
+            "gpt": "OpenAI GPT"
+          }
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "question": "What RTE score is printed for BERTBASE?",
+      "measurement": {
+        "entity": "BERTBASE",
+        "column": "RTE"
+      }
+    },
+    {
+      "question": "How far apart are the two BERT variants on RTE?",
+      "measurement": {
+        "entity": "BERTLARGE",
+        "relative_to": "BERTBASE",
+        "column": "RTE"
+      }
+    },
+    {
+      "question": "Which average is listed for OpenAI GPT?",
+      "measurement": {
+        "entity": "OpenAI GPT",
+        "column": "Average"
+      }
+    }
+  ]
+}
