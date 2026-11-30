@@ -1,5 +1,13 @@
 # 查询与证据复测
 
+## 双论文段落、身份与查询交付复测
+
+在同一份双论文材料上，上次提交 127640 的公开入口 index_paper.py 接到 material.json 返回零个区块。本次入口按论文来源分别读入，即使两篇都使用段号 p1，也能逐项核对 4 个节点、2 条边的 6 个原文区间。三个真实执行的查询分别返回第一篇的有向关系、第二篇的反向查找和一个没有支持证据的跨篇关系。单独检验了名称相同而样品批次不同、归属不明的段落、哈希不符、错误引文、条件偷换和把共现当关系。组织方三个案例及白板只在正式平台运行。
+
+执行 `python3 -B check_native.py 新目录`。生成的原材料与 job、图和查询都可保留复用。`python3 -B audit_native.py 新目录 新目录/graph 审计.json` 重开原始材料逐条校验。两段短引来自 Wilson 等的两篇论文，alpha/beta 和 p1 是本演示分配的标识。可分别下载以下出版商 JATS 文件为 best.xml、good.xml，再加 `--publisher-dir 下载目录` 核对固定 SHA-256、文章 DOI 及正文短引。这里的实际 JATS 使用 XML 路径定位，示例没有将自建段号归给出版商。[Best Practices for Scientific Computing](https://doi.org/10.1371/journal.pbio.1001745) · [Good enough practices in scientific computing](https://doi.org/10.1371/journal.pcbi.1005510)
+
+下游读回使用同一个本地 Qwen3-4B-Instruct-2507、相同问题、temperature 0、seed 73 和 200 token 上限。第一次从 Markdown 证据行取值时，模型把完整位置串作为两个 source_id。改为读取 compact-answers.json 后，两个 source_id 与“查无支持关系”的状态全部读对。这个实验只检验同一小例的字段传递，不测概念覆盖率、语义理解或官方使用增益。
+
 `python3 -B selfcheck.py 新目录` 生成带两份材料、同名缩写、主动/被动句与否定的示例，写出图、规范实体表、GraphML 和可重放的查询。加 `--published` 会按固定 URL 下载公开 PDF 并检查 SHA-256。Python 3.9+ 可完成文本测试；PDF 使用随包解析代码及 PyMuPDF 或 Poppler。OCR 视输入质量和本地语言包而定。
 
 ## 同输入的关系错误

@@ -1,0 +1,4 @@
+{
+  "Body/Results.tex": "\\section{Calibration}\nThe table gives the measurements in seconds.\n\\begin{table}[ht]\n\\centering\n\\begin{tabular}{lr}\n\\toprule\nProcedure & Time (s) \\\\\n\\midrule\nBaseline & 2.50 \\\\\nRevised & 1.75 \\\\\n\\bottomrule\n\\end{tabular}\n\\caption{Elapsed time}\\label{tab:seconds}\n\\end{table}\nTable~\\ref{tab:seconds} contains the two measurements.\n",
+  "main.tex": "\\documentclass{amsart}\n\\title{A sampling calibration}\n\\author{Illustrative manuscript}\n\\begin{document}\n\\maketitle\n\\input{results}\n\\end{document}\n"
+}

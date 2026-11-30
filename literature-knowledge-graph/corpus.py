@@ -10,15 +10,23 @@ from index_paper import clean,index
 from kg import build,node_id,read,write,TYPES
 from locate import locate
 from query import candidates as node_matches,component,query
-from identity import align
+from identity import align, keep_separate
 from conflicts import conflicts
 from export_graphml import export
 from coordination import coordinated
 from answer_text import render
+from native import material
 from measurements import add_table,answer as measurement_answer
 
 def grounded(indexed,raw):
     ref={"quote":raw} if isinstance(raw,str) else dict(raw)
+    if ref.get("source_id") and ref["source_id"]!=indexed.get("source_id"):
+        raise ValueError("Citation belongs to another source")
+    if ref.get("paragraph_id") is not None:
+        bid=str(ref["paragraph_id"])
+        if bid not in {b["id"] for b in indexed["blocks"]}:raise ValueError("Unknown paragraph_id: "+bid)
+        if "anchor" in ref and ref["anchor"]!=bid:raise ValueError("Mismatched paragraph and anchor")
+        ref["anchor"]=bid
     if "anchor" in ref:return ref
     hits=locate(indexed,ref["quote"],ref.get("page"))
     if "start" in ref:hits=[h for h in hits if h["start"]==ref["start"]]
@@ -27,7 +35,7 @@ def grounded(indexed,raw):
 
 def passages(indexed):
     for block in indexed["blocks"]:
-        txt=clean(block["text"]);cursor=0
+        txt=block["text"] if block.get("source_id") else clean(block["text"]);cursor=0
         for part in clauses(txt):
             s=part.strip()
             if not s:continue
@@ -149,7 +157,18 @@ def run(manifest,out):
         if pid in paper_ids or not re.fullmatch(r"[a-zA-Z0-9_-]+",pid):raise ValueError("Paper IDs must be distinct and filename safe")
         paper_ids.add(pid)
         try:
-            ix=index(manifest.parent/paper["file"])
+            path=manifest.parent/paper["file"]
+            if path.name.endswith(".index.json"):
+                ix=read(path)
+                if not ix.get("source_id") or ix["source_id"]!=paper.get("source_id"):raise ValueError("Use the matching source index and source_id")
+            elif path.suffix.lower() in (".json",".xml"):
+                ix=material(path,paper.get("source_id"),paper,paper.get("aggregate",False))
+            else:ix=index(path)
+            if ix.get("source_id") and any(ix["source_id"]==v.get("source_id") for v in indexes.values()):raise ValueError("Same source_id already included")
+            def paper_doi(index):
+                return str(index.get("metadata",{}).get("doi","")).strip().lower().removeprefix("https://doi.org/")
+            if paper_doi(ix) and any(paper_doi(ix)==paper_doi(v) for v in indexes.values()):raise ValueError("Duplicate paper DOI")
+            if ix.get("locator_type")=="paragraph" and paper.get("pages"):raise ValueError("Paragraph-indexed inputs have no physical PDF page filter")
             if not ix["blocks"]:raise ValueError("No readable blocks")
             if paper.get("pages"):
                 pages=paper["pages"]
@@ -159,7 +178,7 @@ def run(manifest,out):
             anno,issues,hints=extract(paper,ix)
             write(out/"indexes"/(pid+".json"),ix);write(out/"annotations"/(pid+".json"),anno)
             candidate=build(ix,anno,g);g=candidate;indexes[pid]=ix
-            g["documents"][ix["sha256"]]["scope_pages"]=ix.get("scope_pages","all")
+            g["documents"][ix["sha256"]]["scope_pages"]=ix.get("scope_pages",None if ix.get("locator_type")=="paragraph" else "all")
             locals_[pid]={n["key"]:node_id(ix["sha256"],n["type"],n["key"]) for n in anno["entities"] if node_id(ix["sha256"],n["type"],n["key"]) in g["nodes"]}
             for table in paper.get("tables",[]):
                 try:
@@ -168,6 +187,11 @@ def run(manifest,out):
             pending.extend((pid,a) for a in paper.get("align",[]));errors.extend(dict(paper=pid,**v) for v in issues)
             queue.extend(dict(paper=pid,**v) for v in hints)
         except (OSError,ValueError,KeyError,TypeError,RuntimeError) as e:errors.append(dict(paper=pid,kind="input",reason=str(e)))
+    for decision in job.get("separate",[]):
+        try:
+            left,right=(locals_[pid][key] for pid,key in (decision["left"],decision["right"]))
+            keep_separate(g,left,right,decision["reason"])
+        except (ValueError,KeyError,TypeError) as exc:errors.append(dict(kind="identity",input=decision,reason=str(exc)))
     for pid,a in pending:
         try:
             other,local=a["with"]
@@ -175,6 +199,8 @@ def run(manifest,out):
             align(g,locals_[pid],[proposal],lambda k,i,r:errors.append(dict(paper=pid,kind=k,input=i,reason=str(r))))
         except (KeyError,TypeError,ValueError) as e:errors.append(dict(paper=pid,kind="identity",input=a,reason=str(e)))
     g["review"].extend(errors);g["conflicts"]=conflicts(g)
+    write(out/"identity-decisions.json",dict(merged=g["alignments"],separate=g.get("separate",[]),
+          unresolved=[r for r in g["review"] if r.get("kind")=="identity"]))
     groups,membership=canonical(g)
     g["status"]="partial" if g["review"] or g["conflicts"] or not g["edges"] or any(d["issues"] for d in g["documents"].values()) else "success"
     write(out/"graph.json",g);write(out/"entities.json",groups);export(g,out/"graph.graphml")
@@ -186,11 +212,26 @@ def run(manifest,out):
         except (TypeError,KeyError,ValueError) as e:answer=dict(status="cannot_determine",reason=str(e))
         edges=answer.get("edges",[])
         if edges:
-            answer["facts"]=[dict(subject=g["nodes"][e["source"]]["label"],relation=e["type"],object=g["nodes"][e["target"]]["label"],condition=e["condition"],basis=e["basis"],file=g["documents"][e["document"]]["file"],evidence=e["evidence"]) for e in edges]
+            answer["facts"]=[dict(source_id=g["documents"][e["document"]].get("source_id"),predicate_phrase=e.get("predicate_phrase"),subject=g["nodes"][e["source"]]["label"],relation=e["type"],object=g["nodes"][e["target"]]["label"],condition=e["condition"],basis=e["basis"],file=g["documents"][e["document"]]["file"],evidence=e["evidence"]) for e in edges]
         if answer["status"] in ("no_supported_relation","no_supported_path"):
             answer["boundary"]="No supported result was found with these source, endpoint, direction and attribution filters."
-            answer["examined_sources"]=[{"file":d["file"],"pages":d.get("scope_pages","all")} for d in g["documents"].values()]
+            answer["examined_sources"]=[{"file":d["file"],"source_id":d.get("source_id"),"pages":d.get("scope_pages","all")} for d in g["documents"].values()]
         answers.append(dict(question=q,result=answer))
+    compact=[]
+    for row in answers:
+        result=row["result"]
+        edges=result.get("edges",[])+[edge for path in result.get("paths",[]) for edge in path]
+        evidence=[dict(subject=g["nodes"][edge["source"]]["label"],
+                       predicate=edge.get("predicate_phrase") or edge["type"],
+                       object=g["nodes"][edge["target"]]["label"],
+                       condition=edge["condition"],basis=edge["basis"],
+                       **{k:ev[k] for k in ("source_id","paragraph_id","source_path","page","quote","anchor","start","end") if k in ev})
+                  for edge in edges for ev in edge["evidence"]]
+        compact.append(dict(question=row["question"].get("question",row["question"]),status=result["status"],
+                            claims=evidence,observations=result.get("observations",[]),
+                            difference=result.get("difference"),unit=result.get("unit"),
+                            scope=result.get("examined_sources",[]),reason=result.get("reason") or result.get("boundary")))
+    write(out/"compact-answers.json",compact)
     write(out/"queries.json",answers)
     (out/"answers.md").write_text(render(answers,g),encoding="utf-8")
     if any(a["result"]["status"] in ("cannot_determine","partial_search") for a in answers):

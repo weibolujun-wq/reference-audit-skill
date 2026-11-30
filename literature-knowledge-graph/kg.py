@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 from index_paper import clean
 
 TYPES={'method','dataset','task','metric','material','person','result','concept','instrument','paper'}
-RELS={'uses','evaluated_on','measured_by','compared_with','outperforms','supports','contradicts','reported_by','associated_with','has_result'}
+RELS={'uses','evaluated_on','measured_by','compared_with','outperforms','supports','contradicts','reported_by','associated_with','has_result','stores','provides','includes','source_relation'}
 def key(*items):
     return sha256(json.dumps(items,ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:24]
 def read(path):return json.loads(Path(path).read_bytes())
@@ -21,12 +21,14 @@ def write(path,obj):
 def evidence(ref,blocks):
     b=blocks.get(ref.get('anchor'))
     if not b:raise ValueError('unknown_anchor')
-    text=clean(b['text']);q=clean(ref.get('quote',''))
+    text=b["text"] if b.get("source_id") else clean(b["text"])
+    q=ref.get("quote","") if b.get("source_id") else clean(ref.get("quote",""))
     if not q or q not in text:raise ValueError('quote_missing')
     pos=ref.get('start',text.index(q))
     if 'start' not in ref and text.find(q,text.index(q)+1)>=0:raise ValueError('ambiguous_quote')
     if not isinstance(pos,int) or pos<0 or text[pos:pos+len(q)]!=q:raise ValueError('bad_offset')
-    return dict(anchor=b['id'],page=b['page'],section=b['section_hint'],bbox=b.get('bbox'),quote=q,start=pos,end=pos+len(q))
+    provenance={k:b[k] for k in ('source_id','paragraph_id','locator_type','source_path') if k in b}
+    return dict(**provenance,anchor=b['id'],page=b['page'],section=b['section_hint'],bbox=b.get('bbox'),quote=q,start=pos,end=pos+len(q))
 def node_id(doc,kind,local):return 'n-'+key(doc,kind,local)
 def build(index,annotation,previous=None):
     doc=index.get('sha256')
@@ -36,6 +38,7 @@ def build(index,annotation,previous=None):
         if g['documents'][doc]['annotation']==key(annotation):return g
         raise ValueError('changed annotation for same version: rebuild this corpus from source annotations')
     g['documents'][doc]=dict(file=index['document'],annotation=key(annotation),issues=index.get('issues',[]))
+    g['documents'][doc].update({k:index[k] for k in ("source_id","file_sha256","metadata","locator_type") if k in index})
     blocks={b['id']:b for b in index['blocks']};local={}
     def reject(kind,row,reason):g['review'].append(dict(document=doc,kind=kind,input=row,reason=str(reason)))
     for n in annotation['entities']:
@@ -63,9 +66,14 @@ def build(index,annotation,previous=None):
             if basis not in ('direct','reported','inference'):raise ValueError('unresolved evidence')
             from edgecheck import guard
             guard(g['nodes'][s],g['nodes'][t],e,refs)
-            uid='e-'+key(doc,s,rel,t,condition,basis,refs)
-            g['edges'][uid]=dict(id=uid,document=doc,source=s,target=t,type=rel,condition=condition,basis=basis,evidence=refs,rationale=e.get('rationale',''),derivation=e.get('derivation',''),comparison=e.get('comparison'))
+            uid='e-'+(key(doc,s,rel,t,condition,basis,refs,e["predicate_phrase"]) if rel=="source_relation" else key(doc,s,rel,t,condition,basis,refs))
+            g['edges'][uid]=dict(id=uid,document=doc,source=s,target=t,type=rel,condition=condition,basis=basis,evidence=refs,rationale=e.get('rationale',''),derivation=e.get('derivation',''),comparison=e.get('comparison'),predicate_phrase=e.get('predicate_phrase'))
         except (ValueError,KeyError,TypeError) as exc:reject('relation',e,exc)
+    for collection in (g["nodes"],g["edges"]):
+        for record in collection.values():
+            if record["document"]==doc and index.get("source_id"):
+                record["source_id"]=index["source_id"]
+                record["paragraph_ids"]=list(dict.fromkeys(r["paragraph_id"] for r in record["evidence"] if r.get("paragraph_id")))
     from conflicts import conflicts
     g["conflicts"]=conflicts(g)
     return g

@@ -3,6 +3,9 @@ import re
 from decimal import Decimal
 
 ACTIVE={
+ "stores":r"\b(?:stores?|stored|records?|recorded)\b|储存|存储|记录",
+ "provides":r"\bprovid(?:e|es|ed)\b|提供",
+ "includes":r"\b(?:includ(?:e|es|ed)|contain(?:s|ed)?)\b|包含|包括",
  "uses":r"\b(?:us(?:e|es|ed|ing)|employ(?:s|ed)?|adopt(?:s|ed)?|incorporat(?:es|ed)|rel(?:y|ies) on|based (?:solely )?on|built (?:with|on)|requires?)\b|使用|采用|基于|依赖",
  "evaluated_on":r"\b(?:evaluated|tested|benchmarked|validated) (?:on|using|with|against)\b|在.{0,40}(?=上(?:评估|测试|验证))|测试于",
  "measured_by":r"\b(?:measured (?:by|using|with)|evaluated (?:by|using)|scored|achiev(?:es|ed)|attain(?:s|ed)|obtain(?:s|ed))\b|以.{0,30}(?=衡量)|取得|达到",
@@ -78,6 +81,20 @@ def guard(left,right,edge,refs):
     quotes=[r["quote"] for r in refs];basis=edge.get("basis","direct");rel=edge["type"]
     if not all(any(spans(n,q) for q in quotes) for n in (left,right)):
         raise ValueError("Endpoint absent from evidence as a complete term")
+    if rel=="source_relation":
+        phrase=edge.get("predicate_phrase","")
+        if not isinstance(phrase,str) or not phrase.strip() or not edge.get("rationale","").strip():
+            raise ValueError("Source-worded relation requires a verbatim predicate phrase and a claim-specific rationale")
+        if not re.search(r"[A-Za-z\u3400-\u9fff]",phrase) or phrase.strip().lower() in {"and","or","with","in","of","as","versus","vs","和","与","及","、"}:
+            raise ValueError("Co-occurrence alone cannot specify a directed predicate")
+        for q in quotes:
+            for part in clauses(q):
+                condition=str(edge.get("condition","")).strip()
+                if condition and condition.casefold() not in part.casefold():continue
+                if basis=="direct" and (NEG.search(part) or HEDGE.search(part) or ATTRIBUTION.search(part)):continue
+                for m in re.finditer(re.escape(phrase),part):
+                    if any(l[1]<=m.start()<=m.end()<=r[0] for l in spans(left,part) for r in spans(right,part)) and scoped(edge.get("condition",""),part):return
+        raise ValueError("Predicate and both directed endpoints must occur in one supporting clause")
     if basis=="inference":
         if not str(edge.get("rationale","")).strip():raise ValueError("Inference needs premises and a rationale")
         return

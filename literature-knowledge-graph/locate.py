@@ -9,7 +9,9 @@ def locate(index,quote,page=None):
     matches=[]
     for b in index['blocks']:
         if page is not None and b['page']!=page:continue
-        text=clean(b['text']);at=text.find(needle)
+        needle=quote if b.get("source_id") else clean(quote)
+        text=b["text"] if b.get("source_id") else clean(b["text"])
+        at=text.find(needle)
         while at>=0:
             matches.append(dict(anchor=b['id'],page=b['page'],section=b['section_hint'],start=at,end=at+len(needle),quote=needle,context=text[max(0,at-100):at+len(needle)+100]))
             at=text.find(needle,at+1)

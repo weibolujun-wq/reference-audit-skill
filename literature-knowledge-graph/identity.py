@@ -7,6 +7,15 @@ def normal(name):
     if re.fullmatch(r"[A-Za-z][A-Za-z -]+",s) and len(s)>=6 and (s.islower() or not s.isupper() or " " in s):
         return s.casefold()
     return s
+def keep_separate(graph,left,right,reason):
+    if left==right or graph["nodes"][left]["document"]==graph["nodes"][right]["document"]:
+        raise ValueError("Two distinct source papers are needed for a cross-paper distinction")
+    if not isinstance(reason,str) or not reason.strip():
+        raise ValueError("State the specific distinguishing source detail")
+    nodes=[graph["nodes"][k] for k in (left,right)]
+    graph.setdefault("separate",[]).append(dict(left=left,right=right,reason=reason,
+        evidence=[dict(document=n["document"],**e) for n in nodes for e in n["evidence"]]))
+
 def align(graph,local,proposals,reject):
     for item in proposals:
         try:
@@ -15,7 +24,10 @@ def align(graph,local,proposals,reject):
             from query import component
             ids1=left.get('identifiers',{});ids2=right.get('identifiers',{})
             group_ids={}
-            for uid in component(graph,[left["id"],right["id"]]):
+            joined=component(graph,[left["id"],right["id"]])
+            if any({x["left"],x["right"]} <= joined for x in graph.get("separate",[])):
+                raise ValueError("Alignment would merge objects documented as distinct")
+            for uid in joined:
                 for scheme,ident in graph["nodes"][uid].get("identifiers",{}).items():
                     group_ids.setdefault(scheme,set()).add(ident.casefold() if scheme=="doi" else ident)
             if any(len(vals)>1 for vals in group_ids.values()):

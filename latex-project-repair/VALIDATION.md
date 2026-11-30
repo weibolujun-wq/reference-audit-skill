@@ -1,5 +1,13 @@
 # Development comparison
 
+## 从未经修复的工程到重新打开的交付包
+
+相同真实 TeX 环境、相同 AMS 示例工程、相同入口。上次提交 127638 的 deliver.py 报缺少 results.tex，交付记录中没有 PDF。它支持执行手写修订计划。本次从相同原件直接编译，先由 main.tex 中的错误定位到唯一实际文件 Body/Results.tex，再由该文件第 6 行的未定义命令定位到已安装的 booktabs 包。再次编译成功。独立从交付 ZIP 重新构建，版面文本一致。示意表两行数值为 2.50 和 1.75，表 1 引用、真实页面预览和可编辑 ZIP 均有单独检查。
+
+执行 `python3 -B check_doctor.py 新目录`，同时覆盖未经修复的目录输入和 ZIP 输入。断言包括原件未变、候选路径不唯一时保留两个候选、未提供定义的科学宏原样交接、损坏压缩包记录失败。独立编译查的是可编辑完整性与文本读回。图像、公式排版和期刊美观要求须查看实际预览页。下方的已发表数据示例单独检验公式、交叉引用和数值绑定。
+
+用同一 Qwen3-4B-Instruct-2507、同一问题、temperature 0、seed 73 和 200 token 上限读取运行回执。模型从首版变更列表读对 PDF 与复编状态，但漏报了修复次数。改为读取 release_summary 独立字段后，3 个值均正确。该测试验证输出接口的可读性，正式案例、无 Skill 基线和最终评分由平台产生。
+
 Previously published attempt 124298 scored 55.6667/100. The public grading summary supplies no itemized deductions. The following are independently reproduced local failures and acceptance tests, not official cases or score estimates.
 
 | Same input | Old version | Revised version |
